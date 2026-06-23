@@ -1,0 +1,17 @@
+aiohttp==3.11.13
+noderag
+openai
+python-dotenv
+pandas
+numpy
+chromadb
+networkx
+matplotlib
+pyyaml
+langextract[openai]
+langchain
+langchain-community<0.4.0
+langchain-openai
+ipykernel
+requests==2.32.3
+typing-extensions>=4.13.0
