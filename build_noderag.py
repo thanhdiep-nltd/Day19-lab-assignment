@@ -22,9 +22,10 @@ NUM_FILES = 70
 # 1. Prepare directories and copy all 70 files
 def prepare_files():
     print(f"Preparing NodeRAG files in '{INPUT_DIR}'...")
-    if os.path.exists(PROJECT_DIR):
-        # We preserve cache if we want incremental, but let's do a clean rebuild for this run
-        shutil.rmtree(PROJECT_DIR)
+    if not os.path.exists(PROJECT_DIR):
+        os.makedirs(PROJECT_DIR)
+    if os.path.exists(INPUT_DIR):
+        shutil.rmtree(INPUT_DIR)
     os.makedirs(INPUT_DIR)
 
     all_files = sorted(
@@ -55,7 +56,8 @@ def write_config():
         "model_config": {
             "service_provider": "openai",
             "model_name": "gpt-4o-mini",
-            "api_keys": OPENAI_API_KEY
+            "api_keys": OPENAI_API_KEY,
+            "rate_limit": 50
         },
         "embedding_config": {
             "service_provider": "openai_embedding",

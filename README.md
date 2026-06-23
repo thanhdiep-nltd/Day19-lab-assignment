@@ -31,6 +31,41 @@ DEEPSEEK_API_KEY=your_actual_deepseek_api_key_here
 ```
 *(Nếu bạn có sẵn `OPENAI_API_KEY`, hệ thống sẽ tự động dùng OpenAI Embeddings. Nếu không, hệ thống sẽ kích hoạt **Local Mock Embedding Client** để chạy hoàn toàn miễn phí mà không báo lỗi).*
 
+
+---
+
+## 📁 Cấu trúc thư mục dự án (Project Directory Structure)
+Dưới đây là sơ đồ bố trí các tệp nguồn, cơ sở dữ liệu và kết quả báo cáo trong dự án:
+
+```text
+.
+├── dataset/                     # Thư mục chứa 70 tài liệu gốc của bài lab
+├── dataset_subset/              # Thư mục con chứa bản sao tài liệu dùng để lập chỉ mục (doc_1.txt -> doc_20.txt)
+├── chroma_db/                   # Cơ sở dữ liệu vector của Flat RAG (ChromaDB)
+├── noderag_project/             # Dự án NodeRAG (chứa đồ thị tri thức và cấu hình)
+│   ├── cache/                   # Bộ nhớ đệm đồ thị (graph.pkl) và các trạng thái chạy trung gian
+│   ├── info/                    # Nhật ký build (info.log) và thông tin cấu hình chỉ mục
+│   ├── input/                   # Các tài liệu đầu vào dùng cho NodeRAG (doc_1.txt -> doc_20.txt)
+│   └── Node_config.yaml         # File cấu hình của NodeRAG (LLM, Embedding, chunking, v.v.)
+├── .env                         # Cấu hình API keys (DEEPSEEK_API_KEY, OPENAI_API_BASE, v.v.)
+├── .env.example                 # File cấu hình mẫu
+├── .gitignore                   # Cấu hình loại bỏ các thư mục dữ liệu cồng kềnh khỏi Git (.venv, chroma_db, noderag_project)
+├── requirements.txt             # Các thư viện Python cần cài đặt
+├── README.md                    # Hướng dẫn chạy dự án này
+├── LAB DAY 19.md                # Tài liệu mô tả yêu cầu bài Lab
+├── report.md                    # Báo cáo phân tích chi phí đồ thị và so sánh kết quả
+├── extract_triples.py           # Bước 1: Trích xuất thực thể & quan hệ (LangExtract)
+├── extracted_triples.json       # Kết quả trích xuất thực thể & quan hệ dưới dạng JSON
+├── build_noderag.py             # Bước 2: Xây dựng đồ thị tri thức (NodeRAG)
+├── flat_rag.py                  # Bước 3: Xây dựng baseline Flat RAG
+├── evaluate.py                  # Bước 4: Chạy truy vấn đánh giá 20 câu hỏi benchmark
+├── visualize_graph.py           # Bước 5: Trực quan hóa đồ thị tri thức thành hình ảnh
+├── knowledge_graph.png          # File ảnh kết quả trực quan hóa đồ thị tri thức (dạng chữ)
+├── evaluation_results.md        # File kết quả so sánh chi tiết dạng bảng Markdown
+└── evaluation_results.csv       # File kết quả so sánh thô dạng CSV
+```
+
+
 ---
 
 ## 🚀 Quy trình thực hiện từng bước (Execution Steps)

@@ -65,11 +65,44 @@ def main():
     )
     
     # Draw labels
-    labels = {node: str(node) for node in sub_G.nodes}
+    from NodeRAG import NodeConfig
+    from NodeRAG.storage import Mapper
+    
+    config = NodeConfig.from_main_folder("noderag_project")
+    paths = [
+        config.entities_path,
+        config.relationship_path,
+        config.semantic_units_path,
+        config.attributes_path,
+        config.high_level_elements_path,
+        config.high_level_elements_titles_path
+    ]
+    existing_paths = [p for p in paths if os.path.exists(p)]
+    mapper = Mapper(existing_paths)
+
+    labels = {}
+    for node in sub_G.nodes:
+        label = None
+        try:
+            label = mapper.get(node, 'context')
+        except Exception:
+            pass
+            
+        if not label:
+            label = sub_G.nodes[node].get('context') or sub_G.nodes[node].get('title')
+            
+        if not label:
+            label = str(node)[:8] if len(str(node)) > 10 else str(node)
+            
+        if label and len(label) > 20:
+            label = label[:17] + "..."
+            
+        labels[node] = label
+
     nx.draw_networkx_labels(
         sub_G, pos, 
         labels=labels, 
-        font_size=8, 
+        font_size=7, 
         font_weight="bold",
         font_color="#2c3e50"
     )

@@ -36,7 +36,10 @@ def get_embedding_model():
         from langchain_openai import OpenAIEmbeddings
         return OpenAIEmbeddings(
             model="text-embedding-3-small",
-            openai_api_key=OPENAI_API_KEY
+            openai_api_key=OPENAI_API_KEY,
+            openai_api_base=os.getenv("OPENAI_API_BASE"),
+            max_retries=15,
+            chunk_size=100
         )
     else:
         return MockEmbeddings()
@@ -94,12 +97,27 @@ def build_flat_rag_index():
         shutil = __import__("shutil")
         shutil.rmtree(CHROMA_DB_DIR)
         
-    vectorstore = Chroma.from_texts(
-        texts=chunks,
-        embedding=embeddings,
-        metadatas=metadatas,
-        persist_directory=CHROMA_DB_DIR
-    )
+    from tqdm import tqdm
+    batch_size = 500
+    vectorstore = None
+    
+    print("Embedding chunks and building Chroma index...")
+    for i in tqdm(range(0, len(chunks), batch_size), desc="Building Chroma Index"):
+        batch_chunks = chunks[i:i+batch_size]
+        batch_metadatas = metadatas[i:i+batch_size]
+        
+        if vectorstore is None:
+            vectorstore = Chroma.from_texts(
+                texts=batch_chunks,
+                embedding=embeddings,
+                metadatas=batch_metadatas,
+                persist_directory=CHROMA_DB_DIR
+            )
+        else:
+            vectorstore.add_texts(
+                texts=batch_chunks,
+                metadatas=batch_metadatas
+            )
     print("Flat RAG index built successfully.\n")
     return vectorstore
 
